@@ -342,8 +342,8 @@ class LocalManager with ChangeNotifier {
       testFile.createSync();
       testFile.deleteSync();
     } catch (e) {
-      if (path.startsWith('android://')) {
-        Log.error("IO", "SAF storage unavailable; keeping configured path: $e");
+      if (path.startsWith('android://') || App.isMacOS) {
+        Log.error("IO", "Local storage unavailable; keeping configured path: $e");
         return;
       }
       Log.error(
@@ -444,8 +444,17 @@ class LocalManager with ChangeNotifier {
     if (File(FilePath.join(App.dataPath, 'local_path')).existsSync()) {
       final pathFile = File(FilePath.join(App.dataPath, 'local_path'));
       path = pathFile.readAsStringSync().trim();
+      if (App.isMacOS && path.isNotEmpty && path != await findDefaultPath()) {
+        try {
+          await restoreMacLocalStorageDirectory(path);
+        } catch (e, s) {
+          Log.error("IO", "Failed to restore local directory access: $e", s);
+        }
+      }
       if (path.isEmpty ||
-          (!path.startsWith('android://') && !directory.existsSync())) {
+          (!App.isMacOS &&
+              !path.startsWith('android://') &&
+              !directory.existsSync())) {
         path = await findDefaultPath();
         await _persistPath();
       }

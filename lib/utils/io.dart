@@ -362,6 +362,15 @@ Future<String?> selectDirectory() async {
   }
 }
 
+const _macStorageChannel = MethodChannel("venera/method_channel");
+
+Future<String?> selectMacLocalStorageDirectory() =>
+    _macStorageChannel.invokeMethod<String>("selectLocalStorageDirectory");
+
+Future<bool> restoreMacLocalStorageDirectory(String path) async =>
+    await _macStorageChannel.invokeMethod<bool>("restoreLocalStorageDirectory", path) ??
+    false;
+
 // selectDirectoryIOS
 Future<String?> selectDirectoryIOS() async {
   return IOSDirectoryPicker.selectDirectory();

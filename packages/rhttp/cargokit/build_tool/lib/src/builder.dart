@@ -162,6 +162,10 @@ class RustBuilder {
       environment: {
         ...(await _buildEnvironment()),
         ..._additionalEnv,
+        // With Rust 1.85.1 and Xcode 27, stripping can leave proc-macro
+        // dylibs with a misaligned Mach-O string table that dyld rejects.
+        if (target.rust.endsWith('-apple-darwin'))
+          'CARGO_PROFILE_RELEASE_STRIP': 'none',
       },
     );
     return path.join(

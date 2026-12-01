@@ -99,6 +99,8 @@ class _AppSettingsState extends State<AppSettings> {
                 result = (await picker.pickDirectory())?.path;
               } else if (App.isIOS) {
                 result = await selectDirectoryIOS();
+              } else if (App.isMacOS) {
+                result = await selectMacLocalStorageDirectory();
               } else {
                 result = await selectDirectory();
               }
